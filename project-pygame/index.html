@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Puzzle Paradise</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        h1 {
+            font-size: 35px;
+        }
+
+        .game {
+            background: white;
+            color: black;
+            width: 320px;
+            margin: 30px auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        #board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .tile {
+            height: 85px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .empty {
+            background: #eeeeee;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .restart {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+
+        #message {
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🧩 Puzzle Paradise</h1>
+    <p>Arrange the numbers in the correct order!</p>
+
+    <div class="game">
+        <h3>Number Puzzle</h3>
+
+        <p>Moves: <span id="moves">0</span></p>
+        <p>Time: <span id="time">0</span> seconds</p>
+
+        <div id="board"></div>
+
+        <button class="restart" onclick="startGame()">
+            Restart Game
+        </button>
+
+        <p id="message"></p>
+    </div>
+
+<script>
+    let numbers = [];
+    let moves = 0;
+    let seconds = 0;
+    let timer;
+
+    function startGame() {
+        clearInterval(timer);
+
+        numbers = [1,2,3,4,5,6,7,8,0];
+        moves = 0;
+        seconds = 0;
+
+        document.getElementById("moves").innerText = moves;
+        document.getElementById("time").innerText = seconds;
+        document.getElementById("message").innerText = "";
+
+        // Shuffle using valid moves
+        for (let i = 0; i < 100; i++) {
+            let empty = numbers.indexOf(0);
+            let possible = [];
+
+            if (empty % 3 > 0) possible.push(empty - 1);
+            if (empty % 3 < 2) possible.push(empty + 1);
+            if (empty >= 3) possible.push(empty - 3);
+            if (empty < 6) possible.push(empty + 3);
+
+            let choice = possible[
+                Math.floor(Math.random() * possible.length)
+            ];
+
+            [numbers[empty], numbers[choice]] =
+            [numbers[choice], numbers[empty]];
+        }
+
+        drawBoard();
+
+        timer = setInterval(() => {
+            seconds++;
+            document.getElementById("time").innerText = seconds;
+        }, 1000);
+    }
+
+    function drawBoard() {
+        let board = document.getElementById("board");
+        board.innerHTML = "";
+
+        numbers.forEach((num, index) => {
+            let tile = document.createElement("button");
+
+            tile.className = num === 0 ? "tile empty" : "tile";
+            tile.innerText = num === 0 ? "" : num;
+
+            tile.onclick = () => moveTile(index);
+
+            board.appendChild(tile);
+        });
+    }
+
+    function moveTile(index) {
+        let empty = numbers.indexOf(0);
+
+        let valid =
+            (Math.abs(index - empty) === 1 &&
+             Math.floor(index / 3) === Math.floor(empty / 3))
+            || Math.abs(index - empty) === 3;
+
+        if (!valid) return;
+
+        [numbers[index], numbers[empty]] =
+        [numbers[empty], numbers[index]];
+
+        moves++;
+
+        document.getElementById("moves").innerText = moves;
+
+        drawBoard();
+
+        if (numbers.join(",") === "1,2,3,4,5,6,7,8,0") {
+            clearInterval(timer);
+            document.getElementById("message").innerText =
+                "🎉 Congratulations! You Won!";
+        }
+    }
+
+    startGame();
+</script>
+
+</body>
+</html>
